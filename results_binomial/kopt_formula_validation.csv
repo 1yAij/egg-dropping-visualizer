@@ -1,0 +1,6 @@
+e,f,t_min,k_opt_formula,dp_trial_at_k,dp_optimal_trial,is_k_formula_optimal
+2,10,4,4,4,4,True
+3,14,4,7,4,4,True
+3,50,7,22,7,7,True
+3,100,9,37,9,9,True
+4,100,8,64,8,8,True

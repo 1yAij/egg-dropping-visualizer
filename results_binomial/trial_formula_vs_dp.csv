@@ -1,0 +1,7 @@
+e,f,dp_trials_if_available,formula_trials,k_opt_formula,match
+2,10,4,4,4,True
+3,14,4,4,7,True
+3,100,9,9,37,True
+4,100,8,8,64,True
+3,100000,NA,85,3571,NA
+3,10000000000,NA,3915,7661656,NA
