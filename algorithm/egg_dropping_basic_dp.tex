@@ -1,0 +1,132 @@
+% 鸡蛋掉落问题：基础 DP、二分优化、逆向二维/一维滚动 DP 伪代码
+% 编译示例：xelatex egg_dropping_basic_dp.tex
+
+\documentclass[UTF8]{ctexart}
+
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{float} % algorithm 环境使用 [H] 时需要
+
+\begin{document}
+
+\section*{基础动态规划：鸡蛋掉落问题}
+
+\begin{algorithm}[H]
+\caption{基础动态规划求解鸡蛋掉落问题 (Basic DP for Egg Dropping)}
+\label{alg:basic_dp}
+\begin{algorithmic}[1] % [1] 表示每一行都显示行号
+\Require $E$ (鸡蛋总数), $F$ (楼层总数)
+\Ensure $dp[E][F]$ (最坏情况下的最少试验次数)
+
+\State Initialize a 2D array $dp$ of size $(E + 1) \times (F + 1)$ with $\infty$
+
+\For{$e \gets 1$ \textbf{to} $E$}
+    \State $dp[e][0] \gets 0$
+    \State $dp[e][1] \gets 1$
+\EndFor
+
+\For{$f \gets 1$ \textbf{to} $F$}
+    \State $dp[1][f] \gets f$
+\EndFor
+
+\For{$e \gets 2$ \textbf{to} $E$}
+    \For{$f \gets 2$ \textbf{to} $F$}
+        \For{$k \gets 1$ \textbf{to} $f$}
+            \State $broken \gets dp[e - 1][k - 1]$ \Comment{鸡蛋破碎，向下查找}
+            \State $survived \gets dp[e][f - k]$ \Comment{鸡蛋完好，向上查找}
+            \State $worst \gets 1 + \max(broken, survived)$ \Comment{最坏情况代价}
+            \State $dp[e][f] \gets \min(dp[e][f], worst)$ \Comment{最优策略选择}
+        \EndFor
+    \EndFor
+\EndFor
+
+\State \Return $dp[E][F]$
+\end{algorithmic}
+\end{algorithm}
+
+\section*{二分查找优化的动态规划}
+
+\begin{algorithm}[H]
+\caption{基于单调性二分查找优化的 DP (Binary Search Optimized DP)}
+\label{alg:binary_search_dp}
+\begin{algorithmic}[1]
+\Require $E$ (鸡蛋总数), $F$ (楼层总数), 已初始化边界条件的矩阵 $dp$
+\Ensure $dp[E][F]$ (最坏情况下的最少试验次数)
+
+\For{$e \gets 2$ \textbf{to} $E$}
+    \For{$f \gets 2$ \textbf{to} $F$}
+        \State $low \gets 1$
+        \State $high \gets f$
+        \State $best \gets \infty$
+
+        \While{$low \leq high$}
+            \State $k \gets \lfloor (low + high) / 2 \rfloor$ \Comment{二分定位中间候选楼层}
+
+            \State $broken \gets dp[e - 1][k - 1]$ \Comment{单调不减函数}
+            \State $survived \gets dp[e][f - k]$ \Comment{单调不增函数}
+            \State $worst \gets 1 + \max(broken, survived)$
+            \State $best \gets \min(best, worst)$ \Comment{维护全局最小的最坏代价}
+
+            \If{$broken < survived$}
+                \State $low \gets k + 1$ \Comment{交点在右侧，向高楼层逼近}
+            \Else
+                \State $high \gets k - 1$ \Comment{交点在左侧，向低楼层逼近}
+            \EndIf
+        \EndWhile
+
+        \State $dp[e][f] \gets best$ \Comment{将求得的最小值写入状态矩阵}
+    \EndFor
+\EndFor
+
+\State \Return $dp[E][F]$
+\end{algorithmic}
+\end{algorithm}
+
+\section*{逆向状态二维动态规划}
+
+\begin{algorithm}[H]
+\caption{逆向状态二维动态规划 (2D Reverse Dynamic Programming)}
+\label{alg:reverse_dp_2d}
+\begin{algorithmic}[1]
+\Require $E$ (鸡蛋总数), $F$ (楼层总数)
+\Ensure $t$ (最少试验次数)
+
+\State Initialize a 2D array $cover$ with all values set to $0$ \Comment{行代表试验次数 $t$，列代表鸡蛋数 $e$}
+\State $t \gets 0$
+
+\While{$cover[t][E] < F$}
+    \State $t \gets t + 1$
+    \For{$e \gets 1$ \textbf{to} $E$}
+        \State $cover[t][e] \gets cover[t - 1][e - 1] + cover[t - 1][e] + 1$ \Comment{基于状态重构的降维转移}
+    \EndFor
+\EndWhile
+
+\State \Return $t$
+\end{algorithmic}
+\end{algorithm}
+
+\section*{一维滚动数组逆向动态规划}
+
+\begin{algorithm}[H]
+\caption{空间极限压缩的一维逆向动态规划 (1D Rolling Array Reverse DP)}
+\label{alg:reverse_dp_1d}
+\begin{algorithmic}[1]
+\Require $E$ (鸡蛋总数), $F$ (楼层总数)
+\Ensure $t$ (最少试验次数)
+
+\State Initialize a 1D array $cover$ of size $(E + 1)$ with $0$
+\State $t \gets 0$
+
+\While{$cover[E] < F$}
+    \State $t \gets t + 1$
+    \For{$e \gets E$ \textbf{down to} $1$} \Comment{必须逆序更新以防止状态污染}
+        \State $cover[e] \gets cover[e] + cover[e - 1] + 1$
+    \EndFor
+\EndWhile
+
+\State \Return $t$
+\end{algorithmic}
+\end{algorithm}
+
+\end{document}

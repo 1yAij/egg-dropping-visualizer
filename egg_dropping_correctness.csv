@@ -1,0 +1,145 @@
+algorithm,e,f,result
+Basic DP,1,0,0
+Binary Search DP,1,0,0
+Reverse DP Rolling,1,0,0
+Basic DP,1,1,1
+Binary Search DP,1,1,1
+Reverse DP Rolling,1,1,1
+Basic DP,1,2,2
+Binary Search DP,1,2,2
+Reverse DP Rolling,1,2,2
+Basic DP,1,3,3
+Binary Search DP,1,3,3
+Reverse DP Rolling,1,3,3
+Basic DP,1,4,4
+Binary Search DP,1,4,4
+Reverse DP Rolling,1,4,4
+Basic DP,1,5,5
+Binary Search DP,1,5,5
+Reverse DP Rolling,1,5,5
+Basic DP,1,6,6
+Binary Search DP,1,6,6
+Reverse DP Rolling,1,6,6
+Basic DP,1,7,7
+Binary Search DP,1,7,7
+Reverse DP Rolling,1,7,7
+Basic DP,1,8,8
+Binary Search DP,1,8,8
+Reverse DP Rolling,1,8,8
+Basic DP,1,9,9
+Binary Search DP,1,9,9
+Reverse DP Rolling,1,9,9
+Basic DP,1,10,10
+Binary Search DP,1,10,10
+Reverse DP Rolling,1,10,10
+Basic DP,1,11,11
+Binary Search DP,1,11,11
+Reverse DP Rolling,1,11,11
+Basic DP,1,12,12
+Binary Search DP,1,12,12
+Reverse DP Rolling,1,12,12
+Basic DP,1,13,13
+Binary Search DP,1,13,13
+Reverse DP Rolling,1,13,13
+Basic DP,1,14,14
+Binary Search DP,1,14,14
+Reverse DP Rolling,1,14,14
+Basic DP,1,15,15
+Binary Search DP,1,15,15
+Reverse DP Rolling,1,15,15
+Basic DP,2,0,0
+Binary Search DP,2,0,0
+Reverse DP Rolling,2,0,0
+Basic DP,2,1,1
+Binary Search DP,2,1,1
+Reverse DP Rolling,2,1,1
+Basic DP,2,2,2
+Binary Search DP,2,2,2
+Reverse DP Rolling,2,2,2
+Basic DP,2,3,2
+Binary Search DP,2,3,2
+Reverse DP Rolling,2,3,2
+Basic DP,2,4,3
+Binary Search DP,2,4,3
+Reverse DP Rolling,2,4,3
+Basic DP,2,5,3
+Binary Search DP,2,5,3
+Reverse DP Rolling,2,5,3
+Basic DP,2,6,3
+Binary Search DP,2,6,3
+Reverse DP Rolling,2,6,3
+Basic DP,2,7,4
+Binary Search DP,2,7,4
+Reverse DP Rolling,2,7,4
+Basic DP,2,8,4
+Binary Search DP,2,8,4
+Reverse DP Rolling,2,8,4
+Basic DP,2,9,4
+Binary Search DP,2,9,4
+Reverse DP Rolling,2,9,4
+Basic DP,2,10,4
+Binary Search DP,2,10,4
+Reverse DP Rolling,2,10,4
+Basic DP,2,11,5
+Binary Search DP,2,11,5
+Reverse DP Rolling,2,11,5
+Basic DP,2,12,5
+Binary Search DP,2,12,5
+Reverse DP Rolling,2,12,5
+Basic DP,2,13,5
+Binary Search DP,2,13,5
+Reverse DP Rolling,2,13,5
+Basic DP,2,14,5
+Binary Search DP,2,14,5
+Reverse DP Rolling,2,14,5
+Basic DP,2,15,5
+Binary Search DP,2,15,5
+Reverse DP Rolling,2,15,5
+Basic DP,3,0,0
+Binary Search DP,3,0,0
+Reverse DP Rolling,3,0,0
+Basic DP,3,1,1
+Binary Search DP,3,1,1
+Reverse DP Rolling,3,1,1
+Basic DP,3,2,2
+Binary Search DP,3,2,2
+Reverse DP Rolling,3,2,2
+Basic DP,3,3,2
+Binary Search DP,3,3,2
+Reverse DP Rolling,3,3,2
+Basic DP,3,4,3
+Binary Search DP,3,4,3
+Reverse DP Rolling,3,4,3
+Basic DP,3,5,3
+Binary Search DP,3,5,3
+Reverse DP Rolling,3,5,3
+Basic DP,3,6,3
+Binary Search DP,3,6,3
+Reverse DP Rolling,3,6,3
+Basic DP,3,7,3
+Binary Search DP,3,7,3
+Reverse DP Rolling,3,7,3
+Basic DP,3,8,4
+Binary Search DP,3,8,4
+Reverse DP Rolling,3,8,4
+Basic DP,3,9,4
+Binary Search DP,3,9,4
+Reverse DP Rolling,3,9,4
+Basic DP,3,10,4
+Binary Search DP,3,10,4
+Reverse DP Rolling,3,10,4
+Basic DP,3,11,4
+Binary Search DP,3,11,4
+Reverse DP Rolling,3,11,4
+Basic DP,3,12,4
+Binary Search DP,3,12,4
+Reverse DP Rolling,3,12,4
+Basic DP,3,13,4
+Binary Search DP,3,13,4
+Reverse DP Rolling,3,13,4
+Basic DP,3,14,4
+Binary Search DP,3,14,4
+Reverse DP Rolling,3,14,4
+Basic DP,3,15,5
+Binary Search DP,3,15,5
+Reverse DP Rolling,3,15,5

@@ -1,0 +1,19 @@
+algorithm,e,f,result,time_ms,peak_memory_bytes
+Basic DP,2,10,4,0.003414,464
+Binary Search DP,2,10,4,0.002894,424
+Reverse DP Rolling,2,10,4,0.000470,112
+Basic DP,2,50,10,0.058545,1424
+Binary Search DP,2,50,10,0.021082,1384
+Reverse DP Rolling,2,50,10,0.001000,112
+Basic DP,2,100,14,0.219204,2624
+Binary Search DP,2,100,14,0.050430,2584
+Reverse DP Rolling,2,100,14,0.001376,112
+Basic DP,2,500,32,5.060033,20160
+Binary Search DP,2,500,32,0.345940,20056
+Reverse DP Rolling,2,500,32,0.003223,160
+Basic DP,2,1000,45,21.454213,48160
+Binary Search DP,2,1000,45,0.803243,48104
+Reverse DP Rolling,2,1000,45,0.004572,160
+Basic DP,2,5000,100,577.703042,272160
+Binary Search DP,2,5000,100,5.130967,272136
+Reverse DP Rolling,2,5000,100,0.010192,160

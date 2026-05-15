@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SZU 算法实验室：DP 鸡蛋掉落</title>
+  <script src="https://cdn.tailwindcss.com" onerror="document.documentElement.classList.add('tailwind-load-failed')"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js" onerror="this.onerror=null;this.src='https://unpkg.com/vue@3/dist/vue.global.prod.js'"></script>
+  <script>
+    window.tailwind = window.tailwind || {};
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            lab: {
+              bg: "#070A12",
+              panel: "#0E1422",
+              panel2: "#111827",
+              edge: "#263246",
+              text: "#E5E7EB",
+              muted: "#94A3B8",
+              litchi: "#8A1538",
+              cyan: "#38BDF8",
+              amber: "#F59E0B"
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; overflow-x: hidden; background: #070A12; }
+    [v-cloak] { display: none; }
+    .grid-bg {
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
+        radial-gradient(circle at 18% 12%, rgba(138, 21, 56, 0.20), transparent 30%),
+        radial-gradient(circle at 88% 10%, rgba(56, 189, 248, 0.12), transparent 28%);
+      background-size: 34px 34px, 34px 34px, 100% 100%, 100% 100%;
+    }
+    .page-shell {
+      width: min(100% - 32px, 1440px);
+      margin-inline: auto;
+    }
+    @media (min-width: 640px) {
+      .page-shell { width: min(100% - 48px, 1440px); }
+    }
+    .formula-block {
+      max-width: 100%;
+      overflow-x: auto;
+      white-space: nowrap;
+      border-radius: 0.5rem;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(2, 6, 23, 0.72);
+      padding: 0.75rem 0.875rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      color: #CFFAFE;
+    }
+    .metric-value {
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      line-height: 1.1;
+    }
+    .heatmap-scroll {
+      max-width: 100%;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+    .heatmap-scroll::-webkit-scrollbar,
+    .thin-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .heatmap-scroll::-webkit-scrollbar-thumb,
+    .thin-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .floor-tile { transition: transform .18s ease, background .18s ease, border-color .18s ease, opacity .18s ease; }
+    .boot-error {
+      display: none;
+      width: min(100% - 32px, 960px);
+      margin: 48px auto;
+      padding: 20px;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fde68a;
+      font: 14px/1.7 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .vue-load-failed .boot-error { display: block; }
+    .vue-load-failed #app { display: none; }
+  </style>
+</head>
+<body class="min-h-screen text-lab-text grid-bg">
+  <div id="app" v-cloak class="min-h-screen">
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-lab-bg/90 backdrop-blur-xl">
+      <nav class="page-shell flex items-center justify-between gap-4 py-4">
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-semibold tracking-wide text-white sm:text-xl">
+            SZU 算法实验室：DP 鸡蛋掉落
+          </h1>
+          <p class="mt-1 hidden text-xs text-lab-muted sm:block">
+            面向动态规划状态空间的交互式 Minimax 实验平台
+          </p>
+        </div>
+        <div class="hidden shrink-0 items-center gap-2 rounded-full border border-lab-litchi/40 bg-lab-litchi/10 px-3 py-1.5 text-xs text-rose-100 sm:flex">
+          <span class="h-2 w-2 rounded-full bg-lab-litchi"></span>
+          实时 DP 引擎
+        </div>
+      </nav>
+    </header>
+
+    <main class="page-shell py-6 pb-14">
+      <section class="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
+        <article class="min-w-0 rounded-lg border border-white/10 bg-lab-panel/90 p-5">
+          <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(280px,380px)] xl:items-center">
+            <div class="min-w-0">
+              <p class="text-xs uppercase tracking-[0.16em] text-lab-cyan">算法评测控制台</p>
+              <h2 class="mt-2 text-2xl font-semibold text-white sm:text-3xl">
+                鸡蛋掉落问题：Minimax 对抗战场
+              </h2>
+              <p class="mt-3 max-w-3xl text-sm leading-6 text-lab-muted">
+                玩家选择投掷楼层，系统按最坏情况选择剩余不确定性最大的分支。
+                动态规划通过预计算对抗反馈下的最优决策，将直觉博弈转化为可验证的状态转移。
+              </p>
+              <div class="formula-block mt-4 text-xs sm:text-sm">
+                dp[e][f] = min_k (1 + max(dp[e-1][k-1], dp[e][f-k]))
+              </div>
+            </div>
+
+            <div class="grid min-w-0 grid-cols-3 gap-2 text-center">
+              <div class="min-w-0 rounded-md border border-white/10 bg-white/5 px-2 py-3">
+                <div class="metric-value text-lg font-semibold text-white sm:text-xl" :title="formatInteger(dashboard.dpStates)">
+                  {{ formatInteger(dashboard.dpStates) }}
+                </div>
+                <div class="mt-1 text-[11px] text-lab-muted">DP 状态数</div>
+              </div>
+              <div class="min-w-0 rounded-md border border-white/10 bg-white/5 px-2 py-3">
+                <div class="metric-value text-lg font-semibold text-lab-cyan sm:text-xl" :title="formatInteger(adversary.dpBound)">
+                  {{ formatInteger(adversary.dpBound) }}
+                </div>
+                <div class="mt-1 text-[11px] text-lab-muted">理论下界</div>
+              </div>
+              <div class="min-w-0 rounded-md border border-white/10 bg-white/5 px-2 py-3">
+                <div class="metric-value text-lg font-semibold text-rose-300 sm:text-xl" :title="dashboard.reverseMovesFull">
+                  {{ dashboard.reverseMovesCompact }}
+                </div>
+                <div class="mt-1 text-[11px] text-lab-muted">10^18 层步数</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="min-w-0 rounded-lg border border-white/10 bg-lab-panel/90 p-5">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-sm font-semibold uppercase tracking-[0.16em] text-white">Minimax 法则</h2>
+            <span class="shrink-0 rounded-full bg-lab-cyan/10 px-2 py-1 text-xs text-lab-cyan">最大分支预言机</span>
+          </div>
+          <svg viewBox="0 0 360 140" class="mt-4 h-36 w-full" role="img" aria-label="Minimax 过程示意图">
+            <defs>
+              <linearGradient id="pulse" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity=".25"></stop>
+                <stop offset="100%" stop-color="#8A1538" stop-opacity=".9"></stop>
+              </linearGradient>
+            </defs>
+            <rect x="12" y="18" width="96" height="42" rx="8" fill="#111827" stroke="#38BDF8" stroke-opacity=".45"></rect>
+            <text x="60" y="44" text-anchor="middle" fill="#E5E7EB" font-size="13">玩家 MIN</text>
+            <path d="M111 39 C145 38 154 24 170 24" stroke="url(#pulse)" stroke-width="3" fill="none"></path>
+            <path d="M111 39 C145 40 156 64 170 64" stroke="url(#pulse)" stroke-width="3" fill="none"></path>
+            <rect x="170" y="7" width="178" height="34" rx="8" fill="#111827" stroke="#8A1538" stroke-opacity=".7"></rect>
+            <text x="259" y="29" text-anchor="middle" fill="#FCA5A5" font-size="11">鸡蛋碎裂: dp[e-1][k-1]</text>
+            <rect x="170" y="47" width="178" height="34" rx="8" fill="#111827" stroke="#8A1538" stroke-opacity=".7"></rect>
+            <text x="259" y="69" text-anchor="middle" fill="#FCA5A5" font-size="11">鸡蛋未碎: dp[e][f-k]</text>
+            <path d="M266 84 V110" stroke="#64748B" stroke-width="2" stroke-dasharray="4 4"></path>
+            <text x="266" y="130" text-anchor="middle" fill="#94A3B8" font-size="12">系统返回代价更大的分支</text>
+          </svg>
+        </article>
+      </section>
+
+      <section class="mt-6 rounded-lg border border-white/10 bg-lab-panel/90 p-5">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div class="min-w-0">
+            <p class="text-xs uppercase tracking-[0.16em] text-lab-cyan">最坏情况决策沙盘</p>
+            <h2 class="mt-2 text-xl font-semibold text-white">最坏情况决策沙盘</h2>
+            <p class="mt-2 text-sm text-lab-muted">
+              设置鸡蛋数与楼层数后，在当前区间选择投掷楼层；系统会选择剩余 DP 代价更大的最坏分支。
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button @click="resetGame" class="rounded-md border border-white/10 bg-white/5 px-4 py-2 text-sm text-white transition hover:bg-white/10">重置</button>
+            <div class="rounded-md border border-white/10 bg-black/20 px-4 py-2 text-sm text-lab-muted">
+              已用步数：<span class="font-semibold text-white">{{ formatInteger(game.steps) }}</span>
+              / DP 理论下界：<span class="font-semibold text-lab-cyan">{{ formatInteger(adversary.dpBound) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.85fr)]">
+          <div class="min-w-0 rounded-md border border-white/10 bg-black/20 p-4">
+            <div class="grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+              <label class="block sm:col-span-2">
+                <span class="text-xs text-lab-muted">沙盘鸡蛋数 E</span>
+                <input v-model.number="gameSpec.eggs" min="1" max="10" type="number"
+                  class="mt-1 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none ring-lab-cyan/40 focus:ring-2" />
+              </label>
+              <label class="block sm:col-span-2">
+                <span class="text-xs text-lab-muted">沙盘楼层数 F</span>
+                <input v-model.number="gameSpec.floors" min="1" max="80" type="number"
+                  class="mt-1 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none ring-lab-cyan/40 focus:ring-2" />
+              </label>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">修改 E 或 F 会自动重置模拟，确保区间与 DP 预言机保持一致。</p>
+
+            <div class="thin-scroll mt-4 max-h-56 overflow-y-auto rounded-md border border-white/5 p-2">
+              <div class="grid grid-cols-5 gap-2 sm:grid-cols-8 md:grid-cols-10">
+                <button v-for="floor in activeFloors" :key="'floor-' + floor"
+                  @click="playFloor(floor)"
+                  :disabled="!canPlayFloor(floor)"
+                  class="floor-tile aspect-square rounded-md border text-sm font-semibold"
+                  :class="floorClass(floor)"
+                  :title="floorHint(floor)">
+                  {{ floor }}F
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap gap-2 text-xs">
+              <span class="rounded-full bg-lab-cyan/10 px-3 py-1 text-lab-cyan">当前区间：{{ activeIntervalLabel }}</span>
+              <span class="rounded-full bg-rose-500/10 px-3 py-1 text-rose-200" title="鸡蛋未碎不会消耗；只有碎裂时可用鸡蛋数才会减少。">可用鸡蛋：{{ game.eggs }}</span>
+              <span class="rounded-full bg-white/5 px-3 py-1 text-lab-muted">剩余楼层：{{ remainingFloors }}</span>
+            </div>
+          </div>
+
+          <div class="min-w-0 rounded-md border border-white/10 bg-black/20 p-4">
+            <h3 class="text-sm font-semibold text-white">对抗反馈</h3>
+            <div class="mt-3 min-h-28 rounded-md border border-lab-litchi/25 bg-lab-litchi/10 p-4 text-sm leading-6 text-rose-100">
+              {{ game.message }}
+            </div>
+
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              <div class="rounded-md border p-3"
+                :class="game.lastDecision.branch === 'BROKEN' ? 'border-lab-litchi bg-lab-litchi/20 text-rose-100' : 'border-white/10 bg-white/5 text-lab-muted'">
+                <div class="text-xs uppercase tracking-[0.12em]">鸡蛋碎裂</div>
+                <div class="mt-1 text-lg font-semibold">代价 = {{ game.lastDecision.brokenCost }}</div>
+              </div>
+              <div class="rounded-md border p-3"
+                :class="game.lastDecision.branch === 'SURVIVED' ? 'border-lab-litchi bg-lab-litchi/20 text-rose-100' : 'border-white/10 bg-white/5 text-lab-muted'">
+                <div class="text-xs uppercase tracking-[0.12em]">鸡蛋未碎</div>
+                <div class="mt-1 text-lg font-semibold">代价 = {{ game.lastDecision.survivedCost }}</div>
+              </div>
+            </div>
+
+            <ol class="thin-scroll mt-4 max-h-44 space-y-2 overflow-auto pr-1 text-sm text-lab-muted">
+              <li v-for="(log, index) in game.logs" :key="'log-' + index" class="rounded border border-white/10 bg-white/5 px-3 py-2">
+                {{ log }}
+              </li>
+            </ol>
+
+            <div v-if="game.done" class="mt-4 rounded-md border border-lab-cyan/30 bg-lab-cyan/10 p-4 text-sm text-lab-cyan">
+              人类共使用 {{ formatInteger(game.steps) }} 次试验。DP 理论下界为 {{ formatInteger(adversary.dpBound) }}。
+              人类的直觉败给了 Minimax 的绝对理性。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(320px,420px)]">
+        <article class="min-w-0 rounded-lg border border-white/10 bg-lab-panel/90 p-5">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div class="min-w-0">
+              <p class="text-xs uppercase tracking-[0.16em] text-lab-cyan">状态空间热力图</p>
+              <h2 class="mt-2 text-xl font-semibold text-white">状态空间探测器</h2>
+              <p class="mt-2 text-sm text-lab-muted">每个单元格显示 dp[e][f]，下方标注最优首次投掷楼层 k。</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block min-w-0">
+                <span class="text-xs text-lab-muted">鸡蛋数 E</span>
+                <input v-model="heatmapInput.e" min="1" max="50" type="number"
+                  class="mt-1 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none ring-lab-cyan/40 focus:ring-2" />
+              </label>
+              <label class="block min-w-0">
+                <span class="text-xs text-lab-muted">楼层数 F</span>
+                <input v-model="heatmapInput.f" type="text" inputmode="numeric" spellcheck="false"
+                  class="mt-1 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 font-mono text-xs text-white outline-none ring-lab-cyan/40 focus:ring-2 sm:text-sm" />
+              </label>
+            </div>
+          </div>
+
+          <div v-if="heatmapFJsUnsafe" class="mt-4 rounded-md border border-lab-amber/30 bg-lab-amber/10 p-3 text-sm leading-6 text-amber-100">
+            当前 F 超过 Number.MAX_SAFE_INTEGER。热力图仅进行截断可视化；如需完整大整数计算，请使用右侧极限规模引擎。
+          </div>
+          <div v-if="heatmapClamped" class="mt-4 rounded-md border border-lab-amber/30 bg-lab-amber/10 p-3 text-sm leading-6 text-amber-100">
+            可视化范围已限制为 E &lt;= 8 且 F &lt;= 40。超过 F = {{ exactHeatmapLimit }} 或 JavaScript 非安全整数时，将跳过精确徽标计算。
+          </div>
+
+          <div class="mt-4 rounded-md border border-white/10 bg-black/20 p-3">
+            <div class="mb-3 flex flex-wrap items-center gap-3 text-xs text-lab-muted">
+              <span>可视化上限：E &lt;= 8，F &lt;= 40</span>
+              <span class="h-1.5 w-20 rounded-full bg-gradient-to-r from-slate-900 via-lab-litchi/60 to-rose-300"></span>
+              <span>颜色越亮表示 dp 值越大</span>
+              <span v-if="requestedHeatmapResult" class="rounded-full bg-lab-cyan/10 px-2 py-1 text-lab-cyan">
+                请求状态 dp[{{ requestedHeatmap.e }}][{{ requestedHeatmap.fLabel }}] =
+                {{ formatInteger(requestedHeatmapResult.value) }}，最优 k = {{ requestedHeatmapResult.k }}
+              </span>
+              <span v-else-if="heatmapClamped || heatmapFJsUnsafe" class="rounded-full bg-lab-amber/10 px-2 py-1 text-amber-100">
+                当前规模已跳过精确 DP 徽标。
+              </span>
+            </div>
+
+            <div class="heatmap-scroll pb-2">
+              <div class="grid min-w-max gap-1" :style="{ gridTemplateColumns: `repeat(${heatmap.f + 1}, minmax(64px, 1fr))` }">
+                <div class="sticky left-0 z-10 rounded bg-lab-panel2 px-2 py-2 text-center text-xs text-lab-muted">e \\ f</div>
+                <div v-for="f in heatmap.f" :key="'h-f-' + f" class="rounded bg-lab-panel2 px-2 py-2 text-center text-xs text-lab-muted">{{ f }}</div>
+                <template v-for="e in heatmap.e" :key="'row-' + e">
+                  <div class="sticky left-0 z-10 rounded bg-lab-panel2 px-2 py-3 text-center text-xs font-semibold text-lab-cyan">{{ e }}</div>
+                  <div v-for="f in heatmap.f" :key="`cell-${e}-${f}`"
+                    class="flex min-h-[3.3rem] flex-col items-center justify-center gap-0.5 rounded border border-white/5 px-1 py-1.5 text-center"
+                    :title="`e=${e}, f=${f}, dp[e][f]=${dpData.dp[e][f]}, best k=${dpData.strategy[e][f] || '-'}`"
+                    :style="heatCellStyle(e, f)">
+                    <span class="text-xs font-semibold tabular-nums leading-tight text-white sm:text-sm">{{ formatInteger(dpData.dp[e][f]) }}</span>
+                    <span class="text-[10px] font-medium tabular-nums leading-tight text-cyan-100/90">k={{ dpData.strategy[e][f] || '-' }}</span>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="min-w-0 rounded-lg border border-white/10 bg-lab-panel/90 p-5">
+          <p class="text-xs uppercase tracking-[0.16em] text-lab-cyan">极限规模 O(E) 引擎</p>
+          <h2 class="mt-2 text-xl font-semibold text-white">极限算力压测</h2>
+          <p class="mt-2 text-sm text-lab-muted">逆向 DP 使用滚动数组，完全避免构造与 F 同规模的二维表。</p>
+          <div class="formula-block mt-3 text-xs">
+            cover[t][e] = cover[t-1][e-1] + cover[t-1][e] + 1
+          </div>
+
+          <div class="mt-5 grid gap-3 sm:grid-cols-2">
+            <label class="block min-w-0">
+              <span class="text-xs text-lab-muted">鸡蛋数 E</span>
+              <input v-model="extremeInput.e" min="1" max="64" type="number"
+                class="mt-1 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 text-sm text-white outline-none ring-lab-cyan/40 focus:ring-2" />
+            </label>
+            <label class="block min-w-0">
+              <span class="text-xs text-lab-muted">楼层数 F</span>
+              <input v-model="extremeInput.f" type="text" inputmode="numeric"
+                class="mt-1 w-full rounded-md border border-white/10 bg-slate-950 px-3 py-2 font-mono text-xs text-white outline-none ring-lab-cyan/40 focus:ring-2 sm:text-sm" />
+            </label>
+          </div>
+
+          <div class="mt-4 grid gap-2 text-xs">
+            <div class="break-words rounded-md border p-3" :class="algorithmSafety.basic.ok ? 'border-lab-cyan/25 bg-lab-cyan/5 text-lab-cyan' : 'border-lab-litchi/30 bg-lab-litchi/10 text-rose-100'">
+              {{ algorithmSafety.basic.message }}
+            </div>
+            <div class="break-words rounded-md border p-3" :class="algorithmSafety.binary.ok ? 'border-lab-cyan/25 bg-lab-cyan/5 text-lab-cyan' : 'border-lab-litchi/30 bg-lab-litchi/10 text-rose-100'">
+              {{ algorithmSafety.binary.message }}
+            </div>
+            <div class="break-words rounded-md border border-lab-cyan/25 bg-lab-cyan/5 p-3 text-lab-cyan">
+              逆向 DP 使用 BigInt 滚动数组逻辑，面对超大楼层数仍可安全运行。
+            </div>
+          </div>
+
+          <button @click="runExtreme" class="mt-4 w-full rounded-md bg-lab-litchi px-4 py-3 text-sm font-semibold text-white shadow-md shadow-lab-litchi/20 transition hover:bg-rose-700">
+            执行逆向 DP 压缩计算
+          </button>
+
+          <div class="mt-5 grid gap-3 md:grid-cols-3">
+            <div class="min-w-0 rounded-md border border-white/10 bg-white/5 p-4">
+              <p class="text-xs text-lab-muted">最少试验次数</p>
+              <p class="metric-value mt-2 text-2xl font-semibold text-white">{{ extremeResult.moves }}</p>
+            </div>
+            <div class="min-w-0 rounded-md border border-white/10 bg-white/5 p-4">
+              <p class="text-xs text-lab-muted">耗时</p>
+              <p class="metric-value mt-2 text-2xl font-semibold text-lab-cyan">{{ extremeResult.ms }}</p>
+            </div>
+            <div class="min-w-0 rounded-md border border-white/10 bg-white/5 p-4">
+              <p class="text-xs text-lab-muted">内存估计</p>
+              <p class="metric-value mt-2 text-2xl font-semibold text-rose-300">{{ extremeResult.memory }}</p>
+            </div>
+          </div>
+
+          <div class="mt-5 rounded-md border border-lab-cyan/20 bg-lab-cyan/5 p-4 text-sm leading-6 text-lab-muted">
+            已解析楼层数：
+            <span class="break-all font-mono text-lab-cyan">{{ extremeResult.floors }}</span>.
+            该引擎仅保存 E+1 个覆盖计数器，因此 10^18 这类规模不会触发 F 规模矩阵分配。
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <footer class="page-shell pb-6 text-right text-xs text-slate-500">
+      开发者：Jiayi Wu（深圳大学）- 算法评估展示 / Developed by Jiayi Wu (Shenzhen University) - For Algorithm Evaluation
+    </footer>
+  </div>
+
+  <div class="boot-error">
+    <strong>页面运行时加载失败。</strong><br />
+    当前页面需要加载 Vue 3 CDN。请确认网络可以访问
+    <code>cdn.jsdelivr.net</code> 或 <code>unpkg.com</code>，然后刷新页面。
+    如果你是在无网络环境下双击打开 HTML，请先启动本地服务器或连接网络后再打开。
+  </div>
+
+  <script>
+    if (!window.Vue) {
+      document.documentElement.classList.add("vue-load-failed");
+      throw new Error("Vue 3 CDN 加载失败，页面无法挂载。");
+    }
+
+    const { createApp, computed, reactive, watch } = Vue;
+
+    createApp({
+      setup() {
+        const VISUAL_E_LIMIT = 8;
+        const VISUAL_F_LIMIT = 40;
+        const EXACT_HEATMAP_F_LIMIT = 120;
+        // Algorithm safety limits: never run O(E*F^2) or O(E*F) engines on huge input.
+        const BASIC_DP_LIMIT = 5000;
+        const BINARY_DP_LIMIT = 100000;
+        const REVERSE_REFERENCE_F = "1000000000000000000";
+        const MAX_JS_INT = BigInt(Number.MAX_SAFE_INTEGER);
+
+        const clamp = (value, low, high) => Math.max(low, Math.min(high, Number(value) || low));
+        const parseSafeInteger = (value, fallback = 0) => {
+          const parsed = Number.parseInt(String(value).replace(/[,_\s]/g, ""), 10);
+          return Number.isFinite(parsed) ? parsed : fallback;
+        };
+        const formatInteger = (value) => Number(value || 0).toLocaleString("en-US");
+        const formatBigInt = (value) => value.toLocaleString("en-US");
+        const formatCompactInt = (value) => {
+          const n = Number(value || 0);
+          if (!Number.isFinite(n)) return String(value ?? "");
+          if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
+          if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
+          return String(n);
+        };
+        const formatBytes = (bytes) => {
+          if (bytes < 1024) return `${bytes} B`;
+          if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(2)} KB`;
+          return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+        };
+
+        function parseBigIntInput(value) {
+          const normalized = String(value ?? "").replace(/[,_\s]/g, "");
+          if (!/^\d+$/.test(normalized)) {
+            return { ok: false, value: 0n, text: "0" };
+          }
+          const bigintValue = BigInt(normalized);
+          return { ok: true, value: bigintValue, text: formatBigInt(bigintValue) };
+        }
+
+        function buildDP(E, F) {
+          E = clamp(E, 1, 50);
+          F = clamp(F, 0, BASIC_DP_LIMIT);
+          const dp = Array.from({ length: E + 1 }, () => Array(F + 1).fill(0));
+          const strategy = Array.from({ length: E + 1 }, () => Array(F + 1).fill(0));
+
+          for (let f = 1; f <= F; f++) {
+            dp[1][f] = f;
+            strategy[1][f] = 1;
+          }
+
+          for (let e = 2; e <= E; e++) {
+            if (F >= 1) {
+              dp[e][1] = 1;
+              strategy[e][1] = 1;
+            }
+            for (let f = 2; f <= F; f++) {
+              let best = Infinity;
+              let bestK = 1;
+              for (let k = 1; k <= f; k++) {
+                const broken = dp[e - 1][k - 1];
+                const survived = dp[e][f - k];
+                const cost = 1 + Math.max(broken, survived);
+                // Ties keep the first k encountered, so the smallest optimal k is selected.
+                if (cost < best) {
+                  best = cost;
+                  bestK = k;
+                }
+              }
+              dp[e][f] = best;
+              strategy[e][f] = bestK;
+            }
+          }
+          return { dp, strategy };
+        }
+
+        function minimaxBranch(e, f, k) {
+          const { dp } = buildDP(e, f);
+          const broken = e > 1 ? dp[e - 1][k - 1] : k - 1;
+          const survived = dp[e][f - k];
+          // Worst-case oracle: choose the branch with larger remaining DP cost.
+          if (broken >= survived) {
+            return { branch: "BROKEN", brokenCost: broken, survivedCost: survived, remain: k - 1 };
+          }
+          return { branch: "SURVIVED", brokenCost: broken, survivedCost: survived, remain: f - k };
+        }
+
+        function reverseDP(E, floorsInput) {
+          // BigInt preserves huge floor counts such as 10^18 without precision loss.
+          const parsedFloors = parseBigIntInput(floorsInput);
+          if (!parsedFloors.ok) {
+            return { moves: "输入无效", rawMoves: 0, ms: "-", memory: "-", floors: "非法整数输入" };
+          }
+          const floors = parsedFloors.value;
+          const eggs = clamp(E, 1, 64);
+          const cover = Array(eggs + 1).fill(0n);
+          let moves = 0;
+          let capped = false;
+          const start = performance.now();
+          while (cover[eggs] < floors) {
+            moves++;
+            for (let e = eggs; e >= 1; e--) {
+              cover[e] = cover[e] + cover[e - 1] + 1n;
+            }
+            if (moves > 10000000) {
+              capped = true;
+              break;
+            }
+          }
+          const elapsed = performance.now() - start;
+          return {
+            moves: capped ? "触发超时保护" : formatInteger(moves),
+            rawMoves: moves,
+            ms: elapsed < 1 ? "<1 ms" : `${elapsed.toFixed(3)} ms`,
+            memory: formatBytes((eggs + 1) * 8),
+            floors: parsedFloors.text
+          };
+        }
+
+        const heatmapInput = reactive({ e: "4", f: "15" });
+        const heatmapBigIntF = computed(() => {
+          const parsed = parseBigIntInput(heatmapInput.f);
+          if (!parsed.ok || parsed.value < 1n) return 15n;
+          return parsed.value;
+        });
+        const heatmapFJsUnsafe = computed(() => heatmapBigIntF.value > MAX_JS_INT);
+        const requestedHeatmap = computed(() => ({
+          e: clamp(parseSafeInteger(heatmapInput.e, 4), 1, 50),
+          fBig: heatmapBigIntF.value,
+          fLabel: formatBigInt(heatmapBigIntF.value)
+        }));
+        // Heatmap clamping keeps the visual matrix readable and prevents large table rendering.
+        const heatmap = computed(() => ({
+          e: Math.min(requestedHeatmap.value.e, VISUAL_E_LIMIT),
+          f: heatmapBigIntF.value > BigInt(VISUAL_F_LIMIT) ? VISUAL_F_LIMIT : Number(heatmapBigIntF.value)
+        }));
+        const heatmapClamped = computed(() =>
+          requestedHeatmap.value.e > VISUAL_E_LIMIT || heatmapBigIntF.value > BigInt(VISUAL_F_LIMIT)
+        );
+        const dpData = computed(() => buildDP(heatmap.value.e, heatmap.value.f));
+        const requestedHeatmapResult = computed(() => {
+          if (heatmapFJsUnsafe.value || heatmapBigIntF.value > BigInt(EXACT_HEATMAP_F_LIMIT)) return null;
+          const e = requestedHeatmap.value.e;
+          const f = Number(heatmapBigIntF.value);
+          const exact = buildDP(e, f);
+          return { value: exact.dp[e][f], k: exact.strategy[e][f] };
+        });
+
+        function heatCellStyle(e, f) {
+          const maxVal = Math.max(1, dpData.value.dp[heatmap.value.e][heatmap.value.f]);
+          const ratio = dpData.value.dp[e][f] / maxVal;
+          const cyan = 0.12 + ratio * 0.28;
+          const red = 0.12 + ratio * 0.46;
+          return {
+            background: `linear-gradient(135deg, rgba(56,189,248,${cyan}), rgba(138,21,56,${red}))`
+          };
+        }
+
+        const referenceReverse = reverseDP(3, REVERSE_REFERENCE_F);
+        const extremeInput = reactive({ e: "3", f: REVERSE_REFERENCE_F });
+        const extremeResult = reactive({ ...referenceReverse });
+        const algorithmSafety = computed(() => {
+          const parsed = parseBigIntInput(extremeInput.f);
+          if (!parsed.ok) {
+            return {
+              basic: { ok: false, message: "基础 DP 已禁用：F 不是合法的非负整数。" },
+              binary: { ok: false, message: "二分优化 DP 已禁用：F 不是合法的非负整数。" }
+            };
+          }
+          return {
+            basic: parsed.value <= BigInt(BASIC_DP_LIMIT)
+              ? { ok: true, message: `基础 DP 在当前规模内可安全运行（F <= ${formatInteger(BASIC_DP_LIMIT)}）。` }
+              : { ok: false, message: "基础 DP 已禁用：该算法需要 O(E·F²) 时间，当前规模过大。" },
+            binary: parsed.value <= BigInt(BINARY_DP_LIMIT)
+              ? { ok: true, message: `二分优化 DP 在当前规模内可安全运行（F <= ${formatInteger(BINARY_DP_LIMIT)}）。` }
+              : { ok: false, message: "二分优化 DP 已禁用：它仍需存储 O(E·F) 个状态。" }
+          };
+        });
+        function runExtreme() {
+          const result = reverseDP(extremeInput.e, extremeInput.f);
+          Object.assign(extremeResult, result);
+        }
+
+        const gameSpec = reactive({ eggs: 2, floors: 10 });
+        const game = reactive({
+          low: 1,
+          high: 10,
+          eggs: 2,
+          steps: 0,
+          done: false,
+          message: "请选择一个投掷楼层。系统会选择更糟糕的分支（剩余 DP 代价更大；平局时判定鸡蛋碎裂）。鸡蛋未碎不会消耗，可用鸡蛋数保持不变。",
+          lastDecision: { branch: "", brokenCost: "-", survivedCost: "-" },
+          logs: []
+        });
+        function resetGame() {
+          const E = clamp(gameSpec.eggs, 1, 10);
+          const F = clamp(gameSpec.floors, 1, 80);
+          gameSpec.eggs = E;
+          gameSpec.floors = F;
+          game.low = 1;
+          game.high = F;
+          game.eggs = E;
+          game.steps = 0;
+          game.done = false;
+          game.message = "请选择一个投掷楼层。系统会选择更糟糕的分支（剩余 DP 代价更大；平局时判定鸡蛋碎裂）。鸡蛋未碎不会消耗，可用鸡蛋数保持不变。";
+          game.lastDecision = { branch: "", brokenCost: "-", survivedCost: "-" };
+          game.logs = [];
+        }
+        watch(() => [gameSpec.eggs, gameSpec.floors], resetGame);
+
+        const adversary = computed(() => {
+          const E = clamp(gameSpec.eggs, 1, 10);
+          const F = clamp(gameSpec.floors, 1, 80);
+          const result = buildDP(E, F);
+          return { dpBound: result.dp[E][F] };
+        });
+        const activeFloors = computed(() => {
+          const floors = [];
+          for (let floor = game.low; floor <= game.high; floor++) floors.push(floor);
+          return floors;
+        });
+        const remainingFloors = computed(() => Math.max(0, game.high - game.low + 1));
+        const activeIntervalLabel = computed(() => (
+          game.done || remainingFloors.value <= 0 ? "已完成" : `${game.low}F - ${game.high}F`
+        ));
+        const dashboard = computed(() => ({
+          dpStates: heatmap.value.e * heatmap.value.f,
+          reverseMovesFull: referenceReverse.moves,
+          reverseMovesCompact: formatCompactInt(referenceReverse.rawMoves)
+        }));
+        function isActiveFloor(floor) {
+          return floor >= game.low && floor <= game.high;
+        }
+        function canPlayFloor(floor) {
+          if (game.done || !isActiveFloor(floor)) return false;
+          // With one egg left, only linear scanning from the current lowest floor is valid.
+          return game.eggs > 1 || floor === game.low;
+        }
+        function floorHint(floor) {
+          if (!isActiveFloor(floor)) return "该楼层已经不在当前搜索区间内。";
+          if (game.done) return "模拟已经结束。";
+          if (game.eggs <= 1 && floor !== game.low) {
+            return `只剩 1 枚鸡蛋时必须从最低层 ${game.low}F 开始线性扫描。`;
+          }
+          return `${floor}F 可投掷。`;
+        }
+        function floorClass(floor) {
+          if (!isActiveFloor(floor)) return "border-white/5 bg-slate-900/60 text-slate-600 opacity-45";
+          if (!canPlayFloor(floor)) return "cursor-not-allowed border-white/10 bg-slate-900/70 text-slate-500 opacity-55";
+          if (game.done) return "border-lab-cyan/25 bg-lab-cyan/10 text-lab-cyan";
+          return "border-lab-cyan/30 bg-slate-900 text-white hover:-translate-y-0.5 hover:border-lab-litchi hover:bg-lab-litchi/30";
+        }
+        function playLinearOneEgg(floor) {
+          if (!canPlayFloor(floor)) return;
+          const before = remainingFloors.value;
+          game.steps++;
+          if (before > 1) {
+            game.lastDecision = {
+              branch: "SURVIVED",
+              brokenCost: "0",
+              survivedCost: formatInteger(before - 1)
+            };
+            game.low = floor + 1;
+            game.message = `${floor} 楼：只剩 1 枚可用鸡蛋，必须线性扫描。最坏情况判定“鸡蛋未碎”（不消耗鸡蛋），继续向上；剩余 ${formatInteger(remainingFloors.value)} 层。`;
+            game.logs.unshift(`第 ${game.steps} 步：${floor}F -> 未碎，不消耗鸡蛋，线性扫描继续，区间 ${game.low}F-${game.high}F，可用鸡蛋=1`);
+            return;
+          }
+          game.lastDecision = {
+            branch: "BROKEN",
+            brokenCost: "0",
+            survivedCost: "0"
+          };
+          game.eggs = 0;
+          game.low = floor + 1;
+          game.done = true;
+          game.message = `${floor} 楼：这是当前区间最后一个候选楼层。按最坏情况平局规则判定“鸡蛋碎裂”，线性扫描结束。`;
+          game.logs.unshift(`第 ${game.steps} 步：${floor}F -> 碎裂，消耗 1 枚，最后候选楼层，搜索完成，可用鸡蛋=0`);
+        }
+        function playFloor(floor) {
+          if (!canPlayFloor(floor)) return;
+          if (game.eggs <= 1) {
+            playLinearOneEgg(floor);
+            return;
+          }
+          const f = game.high - game.low + 1;
+          const k = floor - game.low + 1;
+          const branch = minimaxBranch(game.eggs, f, k);
+          game.steps++;
+          game.lastDecision = {
+            branch: branch.branch,
+            brokenCost: formatInteger(branch.brokenCost),
+            survivedCost: formatInteger(branch.survivedCost)
+          };
+          const tieNote = branch.brokenCost === branch.survivedCost ? "（代价相同，按规则判定鸡蛋碎裂）" : "";
+          if (branch.branch === "BROKEN") {
+            const oldLow = game.low;
+            game.high = floor - 1;
+            game.eggs -= 1;
+            game.message = `${floor} 楼：鸡蛋碎裂代价 ${formatInteger(branch.brokenCost)}；鸡蛋未碎代价 ${formatInteger(branch.survivedCost)}。系统按最坏情况选择“鸡蛋碎裂”${tieNote}，消耗 1 枚鸡蛋。向下搜索，剩余 ${formatInteger(branch.remain)} 层。`;
+            game.logs.unshift(`第 ${game.steps} 步：${floor}F -> 碎裂，消耗 1 枚，区间 ${oldLow}F-${game.high}F，可用鸡蛋=${game.eggs}`);
+          } else {
+            const oldHigh = game.high;
+            game.low = floor + 1;
+            game.message = `${floor} 楼：鸡蛋碎裂代价 ${formatInteger(branch.brokenCost)}；鸡蛋未碎代价 ${formatInteger(branch.survivedCost)}。系统按最坏情况选择“鸡蛋未碎”（不消耗鸡蛋）。向上搜索，剩余 ${formatInteger(branch.remain)} 层。`;
+            game.logs.unshift(`第 ${game.steps} 步：${floor}F -> 未碎，不消耗鸡蛋，区间 ${game.low}F-${oldHigh}F，可用鸡蛋=${game.eggs}`);
+          }
+          if (game.eggs <= 1 && remainingFloors.value > 0) {
+            game.message += " 现在只剩 1 枚鸡蛋，后续必须从当前区间最低层开始线性扫描。";
+          }
+          if (remainingFloors.value <= 0) game.done = true;
+        }
+        resetGame();
+
+        return {
+          heatmapInput,
+          heatmap,
+          heatmapClamped,
+          heatmapFJsUnsafe,
+          requestedHeatmap,
+          requestedHeatmapResult,
+          exactHeatmapLimit: EXACT_HEATMAP_F_LIMIT,
+          dpData,
+          heatCellStyle,
+          extremeInput,
+          extremeResult,
+          algorithmSafety,
+          runExtreme,
+          game,
+          gameSpec,
+          adversary,
+          dashboard,
+          remainingFloors,
+          activeIntervalLabel,
+          activeFloors,
+          formatInteger,
+          isActiveFloor,
+          canPlayFloor,
+          floorHint,
+          floorClass,
+          playFloor,
+          resetGame
+        };
+      }
+    }).mount("#app");
+  </script>
+</body>
+</html>

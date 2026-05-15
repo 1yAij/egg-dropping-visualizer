@@ -1,0 +1,5 @@
+algorithm,e,f,result_moves,method,estimated_dp_updates,time_ms,peak_memory_bytes,status
+Reverse DP,3,100000,85,rolling exact,255,< 5ms,200,OK
+Reverse DP,3,10000000,392,rolling exact,1176,< 5ms,264,OK
+Reverse DP,3,10000000000,3915,rolling exact,11745,< 5ms,276,OK
+Reverse DP,3,1000000000000000000,1817121,rolling exact,5451363,317.289750,280,OK
